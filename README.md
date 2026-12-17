@@ -1,14 +1,16 @@
-# jflow
+# jflow · TypeScript prototype
 
-A JSON-defined workflow package that a primary conversational agent loads to
-run one custom development workflow end to end.
+This project explores a question about AI coding assistants. **How can an assistant tell which steps it has permission to take?**
 
-See `SPEC.md` for the first-release specification, `TICKETS.md` for the
-current ticket breakdown, and `CONTEXT.md` for project vocabulary.
+For example, you might approve a plan while you’re still deciding when to start work. The prototype records those decisions separately. It can tell the assistant that implementation is blocked and explain which approval is missing.
 
-## Status
+**Looking for the jflow skill used by HQ and Conductor?** [Install it from J Skills](https://github.com/johnviklund/j-skills#setup). This repository is a separate experiment.
 
-Foundation slice only (issues #1 and #2; TICKETS.md T1–T5 decompose them):
+## What works today
+
+The [status function](src/actions/status.ts) reads the project files and reports which actions are available, which are blocked, and why. It leaves the files untouched. [The tests](src/actions/status.test.ts) show examples for new projects, saved decisions, and invalid records.
+
+## Project structure
 
 - `workflow/jflow.workflow.json` — the single shipped workflow package: the
   action set, per-action roles, delegation limits, Git and code-edit rules,
@@ -19,7 +21,7 @@ Foundation slice only (issues #1 and #2; TICKETS.md T1–T5 decompose them):
 - `src/actions/` — workflow-action-contract resolution: workflow state in,
   eligible/blocked decision out. `status` is the first action that runs end
   to end, reading the state from project files.
-- `src/project/` — walking-skeleton persistence of the workflow state in
+- `src/project/` — storage for the workflow state in
   `jflow/state.json` (Git presence is observed from `.git`, never recorded).
   The full record store (plans, tickets, progress, lessons) is issue #3.
 - `src/testing/` — the project-directory test harness: set up a directory in
@@ -29,7 +31,7 @@ Foundation slice only (issues #1 and #2; TICKETS.md T1–T5 decompose them):
 The other workflow actions, the Jev client, the full project-record store,
 Git/commit behaviour, and compound learning are not implemented yet.
 
-## Invariants enforced in code
+## Rules the prototype checks
 
 - Review always requires a role that is independent of the implementer; no
   workflow package or configuration can disable that gate.
@@ -49,7 +51,9 @@ Git/commit behaviour, and compound learning are not implemented yet.
 ## Development
 
 ```sh
-npm install
+npm ci
 npm test          # vitest run
 npm run typecheck # tsc --noEmit
 ```
+
+See the [specification](SPEC.md), [implementation tasks](TICKETS.md), and [glossary](CONTEXT.md) for the planned workflow.
